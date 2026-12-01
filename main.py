@@ -73,6 +73,14 @@ def main() -> int:
     dest = out_dir / "entry.png"
     shutil.copyfile(SRC, dest)
     data = SRC.read_bytes()
+    copied = dest.read_bytes()
+    if copied != data:
+        print(
+            f"main.py: copied output {dest} does not match source entry.png "
+            f"({len(copied):,} bytes vs {len(data):,} bytes)",
+            file=sys.stderr,
+        )
+        return 1
     size = picture_size(data)
     facts = f"{len(data):,} bytes" + (
         f", {size[0]}x{size[1]} pixels" if size else ""
@@ -86,6 +94,7 @@ def main() -> int:
         )
         for line in refusals:
             print(f"  {line}", file=sys.stderr)
+        return 1
     return 0
 
 
